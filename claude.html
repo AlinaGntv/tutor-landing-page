@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pencil & Proof — Private Tutoring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #16281F;
+    --bg-alt: #0F1D16;
+    --paper: #F7F1E2;
+    --paper-line: #DCD2B8;
+    --ink: #202B23;
+    --chalk: #F1EEE2;
+    --chalk-dim: #B9C4B7;
+    --highlighter: #F0BE31;
+    --highlighter-ink: #2A2107;
+    --redpen: #CE5541;
+    --sage: #7E9A78;
+    --hairline: rgba(241,238,226,0.14);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--chalk);
+    font-family:'Public Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit;}
+  img,svg{display:block;max-width:100%;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+  section{position:relative;}
+
+  /* ---------- reveal ---------- */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  /* ---------- nav ---------- */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    background:rgba(22,40,31,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--hairline);
+  }
+  nav.wrap{
+    display:flex;align-items:center;justify-content:space-between;
+    height:72px;
+  }
+  .logo{
+    font-family:'Fraunces', serif;
+    font-size:20px;
+    font-weight:600;
+    display:flex;align-items:center;gap:10px;
+    letter-spacing:-0.01em;
+  }
+  .logo .mark{
+    width:28px;height:28px;flex:none;
+  }
+  .navlinks{display:flex;gap:34px;font-size:14.5px;font-weight:500;color:var(--chalk-dim);}
+  .navlinks a{text-decoration:none;position:relative;padding-bottom:3px;}
+  .navlinks a:hover{color:var(--chalk);}
+  .cta-btn{
+    background:var(--highlighter);
+    color:var(--highlighter-ink);
+    border:none;
+    font-family:'Public Sans', sans-serif;
+    font-weight:700;
+    font-size:14.5px;
+    padding:12px 22px;
+    border-radius:3px;
+    cursor:pointer;
+    box-shadow:3px 3px 0 rgba(0,0,0,0.28);
+    transition:transform .15s ease, box-shadow .15s ease;
+    white-space:nowrap;
+  }
+  .cta-btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 rgba(0,0,0,0.32);}
+  .cta-btn.ghost{
+    background:transparent;color:var(--chalk);border:1.5px solid var(--hairline);box-shadow:none;
+  }
+  .cta-btn.ghost:hover{border-color:var(--chalk-dim);transform:none;}
+  .navmobile-hide{display:flex;}
+  @media (max-width:860px){ .navlinks{display:none;} }
+
+  /* ---------- hero ---------- */
+  .hero{
+    padding:168px 0 110px;
+    background:
+      radial-gradient(ellipse 900px 480px at 82% -10%, rgba(240,190,49,0.10), transparent 60%),
+      var(--bg);
+  }
+  .hero .wrap{display:grid;grid-template-columns:1.05fr 0.95fr;gap:64px;align-items:center;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--sage);
+    margin-bottom:22px;
+  }
+  .eyebrow::before{content:"";width:20px;height:1px;background:var(--sage);}
+  .hero h1{
+    font-size:clamp(38px, 4.6vw, 60px);
+    line-height:1.06;
+    color:var(--chalk);
+  }
+  .hero h1 em{
+    font-style:italic;
+    color:var(--highlighter);
+    font-weight:500;
+  }
+  .underline-wave{
+    text-decoration: underline;
+    text-decoration-style: wavy;
+    text-decoration-color: var(--redpen);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+  .hero p.lede{
+    margin-top:24px;
+    font-size:18.5px;
+    line-height:1.6;
+    color:var(--chalk-dim);
+    max-width:490px;
+  }
+  .hero-actions{display:flex;gap:16px;margin-top:36px;align-items:center;flex-wrap:wrap;}
+  .fine{font-size:13px;color:var(--chalk-dim);font-family:'IBM Plex Mono',monospace;}
+
+  /* worksheet mockup */
+  .worksheet-wrap{position:relative;}
+  .worksheet{
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:4px;
+    padding:34px 34px 30px;
+    transform:rotate(2.2deg);
+    box-shadow:0 30px 60px -20px rgba(0,0,0,0.55), 0 2px 0 rgba(0,0,0,0.1);
+    position:relative;
+    background-image: repeating-linear-gradient(var(--paper) 0px, var(--paper) 33px, var(--paper-line) 34px);
+    background-position: 0 8px;
+  }
+  .worksheet::before{
+    content:"";position:absolute;left:44px;top:0;bottom:0;width:1.5px;background:rgba(206,85,65,0.35);
+  }
+  .ws-head{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;
+    display:flex;justify-content:space-between;color:#6b6455;margin-bottom:18px;padding-left:26px;
+  }
+  .ws-row{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;padding-left:26px;font-size:15.5px;}
+  .ws-num{font-family:'IBM Plex Mono',monospace;color:#8b8367;font-size:13px;width:16px;}
+  .ws-problem{font-family:'Fraunces',serif;font-weight:500;}
+  .ws-strike{position:relative;color:#8b8367;}
+  .ws-strike::after{content:"";position:absolute;left:-2px;right:-2px;top:52%;height:2px;background:var(--redpen);transform:rotate(-4deg);}
+  .grade-tag{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'Fraunces',serif;font-weight:700;font-size:15px;
+    color:var(--redpen);
+    margin-left:6px;
+  }
+  .grade-circle{
+    display:inline-block;border:2.5px solid var(--redpen);border-radius:50%;
+    width:34px;height:34px;text-align:center;line-height:31px;
+    transform:rotate(-6deg);
+  }
+  .check{
+    width:20px;height:20px;
+  }
+  .ws-footer{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-top:8px;padding:14px 26px 0;border-top:1px dashed rgba(107,100,85,0.4);
+  }
+  .sticky-note{
+    position:absolute;bottom:-26px;left:-30px;
+    background:var(--highlighter);color:var(--highlighter-ink);
+    font-family:'Fraunces',serif;font-weight:600;font-size:14px;
+    padding:14px 16px;width:150px;border-radius:2px;
+    transform:rotate(-7deg);
+    box-shadow:0 14px 24px -10px rgba(0,0,0,0.5);
+    line-height:1.3;
+  }
+
+  /* ---------- stat strip ---------- */
+  .stats{
+    background:var(--bg-alt);
+    padding:52px 0;
+    border-top:1px solid var(--hairline);
+    border-bottom:1px solid var(--hairline);
+  }
+  .stats .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .stat{text-align:left;border-left:2px solid var(--highlighter);padding-left:20px;}
+  .stat .num{font-family:'Fraunces',serif;font-weight:600;font-size:38px;color:var(--chalk);}
+  .stat .label{font-size:14px;color:var(--chalk-dim);margin-top:4px;max-width:220px;}
+  @media (max-width:760px){ .stats .wrap{grid-template-columns:1fr;} }
+
+  /* ---------- section heading pattern ---------- */
+  .sec-head{max-width:600px;margin-bottom:56px;}
+  .sec-head .eyebrow{margin-bottom:16px;}
+  .sec-head h2{font-size:clamp(28px,3.2vw,40px);line-height:1.15;color:var(--chalk);}
+  .sec-head p{color:var(--chalk-dim);font-size:16.5px;margin-top:16px;line-height:1.6;}
+
+  /* ---------- subjects (schedule grid) ---------- */
+  .subjects{padding:120px 0 100px;}
+  .schedule{
+    border:1px solid var(--hairline);border-radius:6px;overflow:hidden;
+  }
+  .period{
+    display:grid;grid-template-columns:110px 1fr 1fr;
+    border-bottom:1px solid var(--hairline);
+  }
+  .period:last-child{border-bottom:none;}
+  .period:hover{background:rgba(241,238,226,0.03);}
+  .period-cell{padding:22px 24px;}
+  .period-num{
+    font-family:'IBM Plex Mono',monospace;color:var(--sage);font-size:13px;
+    display:flex;align-items:center;border-right:1px solid var(--hairline);
+  }
+  .period-name{font-family:'Fraunces',serif;font-weight:600;font-size:19px;border-right:1px solid var(--hairline);display:flex;align-items:center;}
+  .period-desc{color:var(--chalk-dim);font-size:14.5px;display:flex;align-items:center;line-height:1.5;}
+  @media (max-width:700px){
+    .period{grid-template-columns:1fr;}
+    .period-num{border-right:none;padding-bottom:0;}
+    .period-name{border-right:none;padding-top:8px;padding-bottom:8px;}
+  }
+
+  /* ---------- how it works ---------- */
+  .how{padding:100px 0;background:var(--bg-alt);border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);}
+  .steps{position:relative;max-width:780px;}
+  .steps::before{
+    content:"";position:absolute;left:29px;top:14px;bottom:14px;width:1px;
+    background-image:linear-gradient(var(--hairline) 60%, transparent 0);
+    background-size: 1px 10px;
+  }
+  .step{display:grid;grid-template-columns:60px 1fr;gap:26px;padding-bottom:52px;position:relative;}
+  .step:last-child{padding-bottom:0;}
+  .step-num{
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:15px;
+    width:60px;height:60px;border-radius:50%;
+    background:var(--bg);border:1.5px solid var(--sage);color:var(--chalk);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;z-index:1;
+  }
+  .step h3{font-size:21px;color:var(--chalk);margin-bottom:8px;}
+  .step p{color:var(--chalk-dim);font-size:15.5px;line-height:1.6;margin:0;max-width:520px;}
+
+  /* ---------- testimonials (margin notes) ---------- */
+  .notes{padding:120px 0 110px;}
+  .notes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+  .note{
+    background:var(--paper);color:var(--ink);
+    padding:28px 26px 24px;border-radius:3px;
+    font-family:'Fraunces',serif;
+    box-shadow:0 18px 40px -18px rgba(0,0,0,0.5);
+    position:relative;
+  }
+  .note:nth-child(1){transform:rotate(-1.6deg);}
+  .note:nth-child(2){transform:rotate(1deg);margin-top:22px;}
+  .note:nth-child(3){transform:rotate(-0.6deg);}
+  .note q{font-size:17px;line-height:1.55;display:block;quotes:none;font-style:italic;}
+  .note-foot{
+    margin-top:18px;padding-top:14px;border-top:1px dashed rgba(107,100,85,0.4);
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:'Public Sans',sans-serif;font-style:normal;
+  }
+  .note-foot .who{font-size:13.5px;font-weight:700;color:#3a3327;}
+  .note-foot .grade-move{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--redpen);font-weight:600;}
+  @media (max-width:900px){ .notes-grid{grid-template-columns:1fr;} .note{transform:none !important;margin-top:0 !important;} }
+
+  /* ---------- pricing ---------- */
+  .pricing{padding:110px 0 120px;background:var(--bg-alt);border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);}
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .plan{
+    border:1px solid var(--hairline);border-radius:6px;padding:34px 28px;
+    display:flex;flex-direction:column;
+    transition:border-color .2s ease, transform .2s ease;
+  }
+  .plan:hover{transform:translateY(-4px);border-color:var(--sage);}
+  .plan.featured{border-color:var(--highlighter);background:rgba(240,190,49,0.045);position:relative;}
+  .plan-tag{
+    position:absolute;top:-13px;left:28px;background:var(--highlighter);color:var(--highlighter-ink);
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;letter-spacing:.05em;
+    padding:4px 10px;border-radius:2px;text-transform:uppercase;
+  }
+  .plan h3{font-size:22px;color:var(--chalk);margin-bottom:6px;}
+  .plan .price{font-family:'IBM Plex Mono',monospace;font-size:32px;color:var(--chalk);margin:14px 0 4px;}
+  .plan .price span{font-size:14px;color:var(--chalk-dim);}
+  .plan .price-sub{font-size:13.5px;color:var(--chalk-dim);margin-bottom:22px;}
+  .plan ul{list-style:none;padding:0;margin:0 0 28px;flex:1;}
+  .plan li{
+    font-size:14.5px;color:var(--chalk-dim);padding:10px 0 10px 24px;position:relative;
+    border-top:1px solid var(--hairline);
+  }
+  .plan li:first-child{border-top:none;}
+  .plan li::before{content:"✓";position:absolute;left:0;color:var(--sage);font-weight:700;}
+  .plan .cta-btn{width:100%;text-align:center;}
+
+  /* ---------- faq ---------- */
+  .faq{padding:110px 0;}
+  .faq-list{max-width:760px;}
+  .qa{border-bottom:1px solid var(--hairline);}
+  .qa summary{
+    list-style:none;cursor:pointer;padding:24px 0;
+    display:flex;justify-content:space-between;align-items:center;gap:20px;
+    font-family:'Fraunces',serif;font-weight:600;font-size:18px;color:var(--chalk);
+  }
+  .qa summary::-webkit-details-marker{display:none;}
+  .qa .plus{
+    font-family:'IBM Plex Mono',monospace;font-size:20px;color:var(--highlighter);
+    flex:none;transition:transform .25s ease;
+  }
+  .qa[open] .plus{transform:rotate(45deg);}
+  .qa .a{padding:0 0 26px;color:var(--chalk-dim);font-size:15.5px;line-height:1.65;max-width:640px;}
+
+  /* ---------- final cta ---------- */
+  .final{
+    padding:130px 0 140px;text-align:center;position:relative;
+    background:var(--bg);
+  }
+  .final::before{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(ellipse 700px 400px at 50% 0%, rgba(240,190,49,0.09), transparent 65%);
+  }
+  .final .wrap{position:relative;}
+  .final h2{font-size:clamp(32px,4.4vw,52px);color:var(--chalk);max-width:720px;margin:0 auto;line-height:1.14;}
+  .final p{color:var(--chalk-dim);font-size:17px;margin:22px auto 38px;max-width:480px;}
+  .final .cta-btn{padding:16px 34px;font-size:16px;}
+
+  /* ---------- footer ---------- */
+  footer{padding:48px 0;border-top:1px solid var(--hairline);}
+  footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
+  footer .fnote{font-size:13px;color:var(--chalk-dim);font-family:'IBM Plex Mono',monospace;}
+  footer .flinks{display:flex;gap:24px;font-size:13.5px;color:var(--chalk-dim);}
+  footer .flinks a{text-decoration:none;}
+  footer .flinks a:hover{color:var(--chalk);}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;}
+    .worksheet-wrap{order:-1;max-width:420px;margin:0 auto 20px;}
+    .plans{grid-template-columns:1fr;}
+    .notes-grid{gap:36px 0;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <div class="logo">
+      <svg class="mark" viewBox="0 0 28 28" fill="none">
+        <rect x="1" y="1" width="26" height="26" rx="4" stroke="#F0BE31" stroke-width="1.6"/>
+        <path d="M8 19 L16 7 M16 7 L21 8.5 M16 7 L14.5 12" stroke="#F1EEE2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Pencil &amp; Proof
+    </div>
+    <div class="navlinks">
+      <a href="#subjects">Subjects</a>
+      <a href="#how">How it works</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <button class="cta-btn">Book a free session</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Private tutoring · Grades 6–12</div>
+      <h1>Your kid's homework folder is about to look a lot <em>better.</em></h1>
+      <p class="lede">One-on-one tutoring in math, science, and test prep — built around how your student actually learns, not a script that ignores their teacher's syllabus.</p>
+      <div class="hero-actions">
+        <button class="cta-btn">Book a free diagnostic</button>
+        <button class="cta-btn ghost">See how it works ↓</button>
+      </div>
+      <div class="fine" style="margin-top:20px;">NO CONTRACT · IN-PERSON OR ONLINE · SERVING THE TRI-STATE AREA</div>
+    </div>
+
+    <div class="worksheet-wrap">
+      <div class="worksheet">
+        <div class="ws-head"><span>ALGEBRA II — PROBLEM SET 4</span><span>OCT 14</span></div>
+        <div class="ws-row"><span class="ws-num">1.</span><span class="ws-problem">3x + 7 = 22 → x = 5 ✓</span></div>
+        <div class="ws-row"><span class="ws-num">2.</span><span class="ws-problem">Solve for y: 2y − 4 = 10 → y = 7 ✓</span></div>
+        <div class="ws-row"><span class="ws-num">3.</span><span class="ws-problem">Factor x² − 9 → (x+3)(x−3) ✓</span></div>
+        <div class="ws-footer">
+          <span class="mono" style="font-size:12px;color:#6b6455;">QUIZ AVG BEFORE: <span class="ws-strike">B−</span> &nbsp;→</span>
+          <span class="grade-circle">A−</span>
+        </div>
+      </div>
+      <div class="sticky-note">6 weeks. That's genuinely all it took. — Dana, mom of a 10th grader</div>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="wrap">
+    <div class="stat reveal">
+      <div class="num">3,200+</div>
+      <div class="label">tutoring sessions completed since we started keeping count</div>
+    </div>
+    <div class="stat reveal">
+      <div class="num">91%</div>
+      <div class="label">of students raise their grade within 8 weeks of starting</div>
+    </div>
+    <div class="stat reveal">
+      <div class="num">4.9 / 5</div>
+      <div class="label">average rating from parents, across 400+ reviews</div>
+    </div>
+  </div>
+</section>
+
+<section class="subjects" id="subjects">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">What we tutor</div>
+      <h2>Six subjects. One tutor who actually reads the syllabus.</h2>
+      <p>We don't reteach math from a generic playbook — we sit down with your kid's actual textbook, actual teacher, and actual test dates.</p>
+    </div>
+    <div class="schedule reveal">
+      <div class="period">
+        <div class="period-cell period-num">MATH</div>
+        <div class="period-cell period-name">Algebra & Geometry</div>
+        <div class="period-cell period-desc">Foundations for grades 6–9 — the stuff that everything later depends on.</div>
+      </div>
+      <div class="period">
+        <div class="period-cell period-num">MATH</div>
+        <div class="period-cell period-name">Precalc & Calculus</div>
+        <div class="period-cell period-desc">AB, BC, and honors-track support, mapped to your school's pacing guide.</div>
+      </div>
+      <div class="period">
+        <div class="period-cell period-num">SCIENCE</div>
+        <div class="period-cell period-name">Chemistry & Physics</div>
+        <div class="period-cell period-desc">Lab reports, problem sets, and the concepts teachers assume you already have.</div>
+      </div>
+      <div class="period">
+        <div class="period-cell period-num">TEST PREP</div>
+        <div class="period-cell period-name">SAT & ACT</div>
+        <div class="period-cell period-desc">Full-length practice tests, section drills, and a real study calendar.</div>
+      </div>
+      <div class="period">
+        <div class="period-cell period-num">AP</div>
+        <div class="period-cell period-name">AP Exam Prep</div>
+        <div class="period-cell period-desc">Calc AB/BC, Physics, Chemistry — pacing built backward from exam day.</div>
+      </div>
+      <div class="period">
+        <div class="period-cell period-num">SKILLS</div>
+        <div class="period-cell period-name">Study Skills & Executive Function</div>
+        <div class="period-cell period-desc">Planning, note-taking, and test anxiety — for kids the grade isn't really about math.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">How it works</div>
+      <h2>Four steps. No mystery about where the sessions are headed.</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">01</div>
+        <div><h3>Free diagnostic</h3><p>A 30-minute session to find exactly where the gaps are — not a generic placement test, an actual conversation with your kid.</p></div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">02</div>
+        <div><h3>A plan built around their school</h3><p>We pull the syllabus, the textbook, and the upcoming test dates, and build sessions around what's actually due.</p></div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">03</div>
+        <div><h3>Weekly 1:1 sessions</h3><p>In person if you're nearby, over video if you're not. Same tutor every week — no rotating roster.</p></div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">04</div>
+        <div><h3>A note after every session</h3><p>A short, plain-English update on what we covered and what to expect on the next quiz — sent the same night.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="notes" id="reviews">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">In parents' words</div>
+      <h2>Actual notes, not a testimonial carousel.</h2>
+    </div>
+    <div class="notes-grid">
+      <div class="note reveal">
+        <q>"I stopped fighting with my son about homework around week three. That alone was worth it — the grades were a bonus."</q>
+        <div class="note-foot"><span class="who">— Priya M.</span><span class="grade-move">Geometry: C+ → B+</span></div>
+      </div>
+      <div class="note reveal">
+        <q>"She explains why the wrong answer is wrong, not just what the right one is. My daughter finally stopped guessing on the SAT math section."</q>
+        <div class="note-foot"><span class="who">— Marcus T.</span><span class="grade-move">SAT Math: 570 → 690</span></div>
+      </div>
+      <div class="note reveal">
+        <q>"We tried two other tutors first. This was the only one who actually opened his chemistry textbook before the session."</q>
+        <div class="note-foot"><span class="who">— Elena R.</span><span class="grade-move">Chemistry: D → B−</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Pricing</div>
+      <h2>Pay for the format that fits your family, not a bundle you don't need.</h2>
+    </div>
+    <div class="plans">
+      <div class="plan reveal">
+        <h3>Pay as you go</h3>
+        <div class="price">$85<span> / session</span></div>
+        <div class="price-sub">Good for occasional help before a big test</div>
+        <ul>
+          <li>60-minute 1:1 sessions</li>
+          <li>Book whenever you need one</li>
+          <li>In-person or online</li>
+          <li>No minimum commitment</li>
+        </ul>
+        <button class="cta-btn ghost">Book a session</button>
+      </div>
+      <div class="plan featured reveal">
+        <div class="plan-tag">Most families choose this</div>
+        <h3>Weekly plan</h3>
+        <div class="price">$310<span> / month</span></div>
+        <div class="price-sub">Consistent progress through the semester</div>
+        <ul>
+          <li>4 weekly 60-minute sessions</li>
+          <li>Custom plan tied to the school syllabus</li>
+          <li>Session notes after every visit</li>
+          <li>Direct messaging with your tutor</li>
+          <li>Reschedule anytime, no fee</li>
+        </ul>
+        <button class="cta-btn">Start with a diagnostic</button>
+      </div>
+      <div class="plan reveal">
+        <h3>Test prep intensive</h3>
+        <div class="price">$920<span> / program</span></div>
+        <div class="price-sub">8 weeks out from an SAT, ACT, or AP date</div>
+        <ul>
+          <li>8 weekly 90-minute sessions</li>
+          <li>2 full-length proctored practice tests</li>
+          <li>Section-by-section score breakdown</li>
+          <li>Custom study calendar</li>
+        </ul>
+        <button class="cta-btn ghost">Check exam dates</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Questions</div>
+      <h2>Things parents usually ask before the first session.</h2>
+    </div>
+    <div class="faq-list reveal">
+      <details class="qa" open>
+        <summary>Do you tutor in person or online?<span class="plus">+</span></summary>
+        <div class="a">Both. Most families in the tri-state area start in person and switch to video for the occasional week that doesn't work logistically — the plan and notes stay identical either way.</div>
+      </details>
+      <details class="qa">
+        <summary>Will sessions actually match what's happening in class?<span class="plus">+</span></summary>
+        <div class="a">Yes — we ask for the syllabus and current unit before the first session, and we check in with you if the pacing shifts. This isn't a separate curriculum running in parallel to school.</div>
+      </details>
+      <details class="qa">
+        <summary>What if my kid needs to switch subjects mid-year?<span class="plus">+</span></summary>
+        <div class="a">Totally normal — a lot of families start with math and add test prep in the spring, or vice versa. Just mention it in a session note and we'll adjust the plan.</div>
+      </details>
+      <details class="qa">
+        <summary>Is there a contract or cancellation fee?<span class="plus">+</span></summary>
+        <div class="a">No. The weekly plan renews month to month, and you can pause or cancel with a week's notice. Single sessions never require a commitment at all.</div>
+      </details>
+      <details class="qa">
+        <summary>How do I know if the diagnostic session is a good fit?<span class="plus">+</span></summary>
+        <div class="a">You'll get a short written summary afterward — what we found, and a straightforward recommendation, even if that recommendation is "you don't need us yet."</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Book a free diagnostic and see exactly what's slowing your kid down.</h2>
+    <p>30 minutes, no pressure, and a plain-English summary either way — even if the answer is that they're doing fine.</p>
+    <button class="cta-btn">Book a free session</button>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="fnote">PENCIL &amp; PROOF — TUTORING, NJ / NY / CT</div>
+    <div class="flinks">
+      <a href="#subjects">Subjects</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const items = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, {threshold:0.12});
+  items.forEach(el=>io.observe(el));
+</script>
+
+</body>
+</html>
